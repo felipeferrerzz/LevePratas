@@ -12,3 +12,14 @@ export function getWhatsAppUrl(product?: Product, phone = store.whatsappNumber) 
   if (!/^\d{10,15}$/.test(number)) return null;
   return `https://wa.me/${number}?text=${encodeURIComponent(getContactMessage(product))}`;
 }
+
+export function formatPhoneDisplay(phone = store.whatsappNumber) {
+  const number = phone.replace(/\D/g, '');
+  if (number.length === 13 && number.startsWith('55')) {
+    return `+55 (${number.slice(2, 4)}) ${number.slice(4, 9)}-${number.slice(9)}`;
+  }
+  if (number.length === 12 && number.startsWith('55')) {
+    return `+55 (${number.slice(2, 4)}) ${number.slice(4, 8)}-${number.slice(8)}`;
+  }
+  return number ? `+${number}` : '';
+}

@@ -11,13 +11,13 @@ carrinho, pagamentos ou painel administrativo.
 
 ## Configurar o contato
 
-Em `src/data/store.ts`, preencha `whatsappNumber` com o numero real da loja,
-incluindo codigo do pais e DDD, apenas com digitos. Todos os botoes de contato
-passam a abrir automaticamente o WhatsApp com a mensagem do produto.
+O WhatsApp da loja esta configurado como +55 81 99914-0811. Todos os botoes de
+contato abrem diretamente o WhatsApp; os botoes de interesse incluem o nome e
+o preco da joia na mensagem pronta para o cliente enviar.
 
-O material fornecido nao contem telefone. Por isso, nenhum numero foi inventado.
-Enquanto esse campo estiver vazio, os botoes abrem uma janela explicativa com
-mensagem pronta para copiar e o link real do Instagram da Leve Pratas.
+Para alterar o telefone, edite `whatsappNumber` em `src/data/store.ts`, incluindo
+codigo do pais e DDD, apenas com digitos. Se esse campo ficar vazio ou invalido,
+os botoes oferecem uma mensagem para copiar e o Instagram da Leve Pratas.
 
 ## Editar o catalogo
 

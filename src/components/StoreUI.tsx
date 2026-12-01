@@ -3,7 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Check, Copy, X } from 'lucide-react';
 import { type Product, formatPrice } from '../data/products';
 import { store } from '../data/store';
-import { getContactMessage, getWhatsAppUrl } from '../lib/contact';
+import { formatPhoneDisplay, getContactMessage, getWhatsAppUrl } from '../lib/contact';
 
 export function InstagramIcon({ size = 20 }: { size?: number }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.6" cy="6.5" r=".8" fill="currentColor" stroke="none" /></svg>;
@@ -38,7 +38,22 @@ export function ContactAction({ product, onUnavailable, className = '', children
   const url = getWhatsAppUrl(product);
   const content = <><WhatsAppIcon /><span>{children ?? 'Tenho interesse'}</span></>;
   return url ? (
-    <a className={className} href={url} target="_blank" rel="noopener noreferrer" aria-label={ariaLabel}>{content}</a>
+    <a
+      className={className}
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={ariaLabel}
+      onClick={(event) => {
+        // Em pre-visualizacoes dentro de iframe, api.whatsapp.com recusa conexao (ERR_BLOCKED_BY_RESPONSE).
+        if (window.self !== window.top) {
+          event.preventDefault();
+          onUnavailable(product);
+        }
+      }}
+    >
+      {content}
+    </a>
   ) : (
     <button type="button" className={className} onClick={() => onUnavailable(product)} aria-label={ariaLabel}>{content}</button>
   );
@@ -163,6 +178,8 @@ export function ContactDialog({ product, onClose }: { product?: Product; onClose
   const [copyError, setCopyError] = useState(false);
   const messageRef = useRef<HTMLTextAreaElement>(null);
   const message = getContactMessage(product);
+  const whatsappUrl = getWhatsAppUrl(product);
+  const phoneDisplay = formatPhoneDisplay();
 
   useEffect(() => {
     if (!copied) return;
@@ -185,17 +202,33 @@ export function ContactDialog({ product, onClose }: { product?: Product; onClose
   return (
     <Modal titleId="contact-dialog-title" className="contact-modal" onClose={onClose}>
       <div className="contact-dialog-content">
-        <span className="eyebrow">Um atendimento de perto</span>
+        <span className="eyebrow">{whatsappUrl ? 'Atendimento pelo WhatsApp' : 'Um atendimento de perto'}</span>
         <h2 id="contact-dialog-title">Vamos conversar?</h2>
-        <p>Nosso n&uacute;mero de WhatsApp ainda n&atilde;o foi informado. Enquanto isso, fale diretamente com a Leve pelo Instagram.</p>
+        {whatsappUrl ? (
+          <p>
+            Nesta pr&eacute;-visualiza&ccedil;&atilde;o, o navegador pode bloquear a abertura do WhatsApp dentro da janela.
+            No site publicado, o bot&atilde;o abre direto no n&uacute;mero <strong>{phoneDisplay}</strong>.
+          </p>
+        ) : (
+          <p>Nosso n&uacute;mero de WhatsApp ainda n&atilde;o foi informado. Enquanto isso, fale diretamente com a Leve pelo Instagram.</p>
+        )}
         <label className="message-label" htmlFor="contact-message">Sua mensagem j&aacute; est&aacute; pronta:</label>
         <textarea ref={messageRef} id="contact-message" value={message} readOnly rows={4} />
         <button className="copy-message" type="button" onClick={copyMessage} aria-live="polite">
           {copied ? <Check size={16} /> : <Copy size={16} />}{copied ? 'Mensagem copiada!' : 'Copiar mensagem'}
         </button>
         {copyError && <p className="copy-hint" role="status">Selecione e copie a mensagem acima para enviar.</p>}
-        <a className="button button-primary instagram-contact" href={store.instagramDirect} target="_blank" rel="noopener noreferrer"><InstagramIcon size={19} />Conversar no Instagram<ArrowRight size={17} /></a>
-        <span className="contact-handle">{store.instagramHandle}</span>
+        {whatsappUrl ? (
+          <>
+            <a className="button button-primary instagram-contact" href={whatsappUrl} target="_blank" rel="noopener noreferrer"><WhatsAppIcon />Abrir no WhatsApp<ArrowRight size={17} /></a>
+            <a className="contact-handle contact-handle-link" href={store.instagramDirect} target="_blank" rel="noopener noreferrer">Ou converse pelo Instagram ({store.instagramHandle})</a>
+          </>
+        ) : (
+          <>
+            <a className="button button-primary instagram-contact" href={store.instagramDirect} target="_blank" rel="noopener noreferrer"><InstagramIcon size={19} />Conversar no Instagram<ArrowRight size={17} /></a>
+            <span className="contact-handle">{store.instagramHandle}</span>
+          </>
+        )}
       </div>
     </Modal>
   );

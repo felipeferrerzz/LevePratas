@@ -208,6 +208,7 @@ h2 { font-family: var(--font-serif); font-weight: 400; font-size: 43px; line-hei
 .instagram-contact { display: flex; margin-top: 12px; gap: 12px; padding-inline: 14px; }
 .instagram-contact > svg:last-child { margin-left: auto; }.instagram-contact > svg:first-child { margin-right: auto; }
 .contact-handle { display: block; text-align: center; margin-top: 15px; font-size: 10px; color: var(--muted); }
+.contact-handle-link:hover { color: var(--teal); text-decoration: underline; text-underline-offset: 4px; }
 
 @media (min-width: 1600px) {
   .hero, .hero-inner { min-height: 600px; }
